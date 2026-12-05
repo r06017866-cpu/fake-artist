@@ -1,6 +1,6 @@
 # Fake Artist 🎨🤫 + Umfrage-Tool 📊
 
-Auf diesem Server laufen drei Dinge:
+Auf diesem Server laufen fünf Dinge:
 - **Fake Artist** unter `/` (das Spiel)
 - **Umfrage-Tool** unter `/umfrage` (Abstimmungen ohne Konto)
 - **Poker** unter `/poker` (Texas Hold'em mit Spielchips)
@@ -82,7 +82,6 @@ Ohne Datenbank speichert der Server Umfragen nur im Arbeitsspeicher. Wenn der Gr
 
 ## Ice Rumble 🐧
 Ein Einzelspieler-Arcade-Spiel: Schubs die Bot-Pinguine von der Eisscholle. Alles steckt im Ordner `public/icerumble/` (`index.html` + `game.js`), ohne Server-Logik und ohne externe Anfragen.
-- Für Poki: Den Ordner `icerumble` als ZIP einreichen und in `index.html` die Zeile mit dem Poki-SDK-Script einfügen (steht als Kommentar drin). Werbung zwischen Runden und «Münzen verdoppeln» werden dann automatisch aktiv.
 
 ## Auf dem eigenen Computer testen
 Dafür brauchst du [Node.js](https://nodejs.org), Version 18 oder neuer.
