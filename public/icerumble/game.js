@@ -106,31 +106,12 @@ function arenaLockText(i) {
 }
 
 // ======================================================================
-// Poki SDK (only active when the Poki SDK script is on the page)
-// ======================================================================
-const Poki = {
-  get on() { return typeof window.PokiSDK !== "undefined"; },
-  init() { if (this.on) return PokiSDK.init().catch(() => {}); return Promise.resolve(); },
-  loaded() { if (this.on) try { PokiSDK.gameLoadingFinished(); } catch {} },
-  start() { if (this.on) try { PokiSDK.gameplayStart(); } catch {} },
-  stop() { if (this.on) try { PokiSDK.gameplayStop(); } catch {} },
-  commercial() {
-    if (!this.on) return Promise.resolve();
-    return PokiSDK.commercialBreak(() => Sound.pauseAll()).then(() => Sound.resumeAll()).catch(() => Sound.resumeAll());
-  },
-  rewarded() {
-    if (!this.on) return Promise.resolve(false);
-    return PokiSDK.rewardedBreak(() => Sound.pauseAll()).then((ok) => { Sound.resumeAll(); return !!ok; }).catch(() => { Sound.resumeAll(); return false; });
-  },
-};
-
-// ======================================================================
 // Sound (Web Audio synth – no files)
 // ======================================================================
 const Sound = {
-  ctx: null, master: null, sfxGain: null, musicGain: null, noiseBuf: null, musicTimer: null, step: 0, nextTime: 0, paused: false,
+  ctx: null, master: null, sfxGain: null, musicGain: null, noiseBuf: null, musicTimer: null, step: 0, nextTime: 0,
   init() {
-    if (this.ctx) { if (this.ctx.state === "suspended" && !this.paused) this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
@@ -145,8 +126,6 @@ const Sound = {
     this.startMusic();
   },
   applyMute() { if (this.master) this.master.gain.value = save.muted ? 0 : 1; },
-  pauseAll() { this.paused = true; if (this.ctx) this.ctx.suspend(); },
-  resumeAll() { this.paused = false; if (this.ctx) this.ctx.resume(); },
   tone(freq, dur, { type = "sine", vol = 0.3, slide = 0, delay = 0, attack = 0.005, dest } = {}) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + delay;
@@ -189,7 +168,7 @@ const Sound = {
     const stepDur = 0.2;
     this.nextTime = this.ctx.currentTime + 0.1;
     this.musicTimer = setInterval(() => {
-      if (!this.ctx || this.paused) return;
+      if (!this.ctx) return;
       while (this.nextTime < this.ctx.currentTime + 0.3) {
         const s = this.step % 32, chord = chords[Math.floor(s / 8)];
         const t = this.nextTime - this.ctx.currentTime;
@@ -469,7 +448,7 @@ function step(dt) {
     G.countdown -= dt;
     const after = Math.ceil(G.countdown);
     if (after !== before && after > 0) Sound.count(false);
-    if (G.countdown <= 0) { G.phase = "play"; Sound.count(true); showBanner("RUMBLE!", 900); Poki.start(); }
+    if (G.countdown <= 0) { G.phase = "play"; Sound.count(true); showBanner("RUMBLE!", 900); }
     updateBots(dt, true);
     return;
   }
@@ -1525,11 +1504,8 @@ function renderSkins() {
 }
 
 // ---- Round flow ----
-let roundsPlayed = 0;
-async function startGame() {
+function startGame() {
   Sound.init(); Sound.click();
-  if (roundsPlayed > 0) { $("adNote").classList.remove("hidden"); await Poki.commercial(); $("adNote").classList.add("hidden"); }
-  roundsPlayed++;
   if (!arenaUnlocked(arenaIndex(save.arena))) save.arena = "floe";
   newRound(save.arena);
   state = "play"; setScreen("hud");
@@ -1546,7 +1522,6 @@ function endRound(won) {
 }
 
 function finish(won, place, kos) {
-  Poki.stop();
   state = "over";
   const total = BOTS_PER_ROUND + 1;
   const placeCoins = [0, 50, 35, 25, 18, 14, 11, 9, 7, 6, 5][place] || 5;
@@ -1572,7 +1547,6 @@ function finish(won, place, kos) {
     msgs.push(`Next arena ${a.icon} ${a.name}: ${after.level < a.level ? `level ${a.level}` : ""}${after.level < a.level && needWin ? " + " : ""}${needWin ? `win ${ARENAS[next - 1].name}` : ""}`);
   }
   persist();
-  G.result = { won, place, kos, earned };
   $("overTitle").textContent = won ? "VICTORY!" : place <= 3 ? `#${place} – So close!` : `#${place} of ${total}`;
   $("overTitle").className = won ? "win" : "";
   $("overSub").textContent = won ? "Last penguin on the ice 🐧👑" : pick(["Splash! Into the sea you go.", "Brrr… that water is cold.", "Pushed off the ice!", "Next time, stay away from the edge!"]);
@@ -1582,16 +1556,14 @@ function finish(won, place, kos) {
     <div class="tot"><span>Coins earned</span><b>🪙 ${earned}</b></div>
     <div class="xp"><span>Level ${after.level}</span><i><u style="width:${Math.round((after.into / after.need) * 100)}%"></u></i><b>+${xpGain} XP</b></div>`;
   $("unlockMsg").innerHTML = msgs.map((m) => `<div>${m}</div>`).join(""); $("unlockMsg").classList.toggle("hidden", !msgs.length);
-  $("doubleBtn").classList.toggle("hidden", !Poki.on || earned === 0);
-  $("doubleBtn").disabled = false;
   refreshCoins();
   setScreen("over");
   won ? Sound.win() : Sound.lose();
 }
 
 function togglePause(forceOn) {
-  if (state === "play" && G && !G.over) { state = "paused"; setScreen("pause"); Poki.stop(); }
-  else if (state === "paused" && forceOn !== true) { state = "play"; setScreen("hud"); Poki.start(); }
+  if (state === "play" && G && !G.over) { state = "paused"; setScreen("pause"); }
+  else if (state === "paused" && forceOn !== true) { state = "play"; setScreen("hud"); }
 }
 
 function toMenu() {
@@ -1608,14 +1580,8 @@ $("skinsBtn").onclick = () => { Sound.init(); Sound.click(); state = "menu"; set
 document.querySelectorAll("[data-back]").forEach((b) => (b.onclick = () => { Sound.click(); setScreen("menu"); renderMenu(); }));
 $("pauseBtn").onclick = () => togglePause();
 $("resumeBtn").onclick = () => togglePause();
-$("quitBtn").onclick = () => { Poki.stop(); toMenu(); };
+$("quitBtn").onclick = () => toMenu();
 $("muteBtn").onclick = () => { Sound.init(); save.muted = !save.muted; persist(); Sound.applyMute(); renderMenu(); };
-$("doubleBtn").onclick = async () => {
-  $("doubleBtn").disabled = true;
-  const ok = await Poki.rewarded();
-  if (ok && G && G.result) { save.coins += G.result.earned; persist(); Sound.coin(); $("overStats").querySelector(".tot b").textContent = `🪙 ${G.result.earned * 2}`; refreshCoins(); $("doubleBtn").classList.add("hidden"); }
-  else $("doubleBtn").disabled = false;
-};
 
 // ======================================================================
 // Main loop
@@ -1647,10 +1613,7 @@ window.__ir = { P, get G() { return G; }, get state() { return state; }, save: (
   } };
 
 // Boot
-Poki.init().then(() => {
-  Poki.loaded();
-  setScreen("menu"); renderMenu(); newRound(save.arena, true);
-  if (location.hash === "#reset") { localStorage.removeItem(SAVE_KEY); location.hash = ""; location.reload(); }
-  requestAnimationFrame(frame);
-});
+setScreen("menu"); renderMenu(); newRound(save.arena, true);
+if (location.hash === "#reset") { localStorage.removeItem(SAVE_KEY); location.hash = ""; location.reload(); }
+requestAnimationFrame(frame);
 })();
