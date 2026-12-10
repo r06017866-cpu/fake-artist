@@ -23,6 +23,7 @@ const { createPollRouter } = require("./polls");
 app.use("/api", createPollRouter());
 app.get("/poker", (_req, res) => res.sendFile(path.join(__dirname, "public", "poker.html")));
 app.get("/unikat", (_req, res) => res.sendFile(path.join(__dirname, "public", "unikat.html")));
+app.get("/platz1", (_req, res) => res.sendFile(path.join(__dirname, "public", "platz1.html")));
 app.get(["/umfrage", "/umfrage/:id"], (_req, res) => res.sendFile(path.join(__dirname, "public", "umfrage.html")));
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e5 });
@@ -32,6 +33,9 @@ require("./poker")(io);
 
 // Unikat (siehe unikat.js) – eigener Bereich "/unikat"
 require("./unikat")(io);
+
+// Platz 1 (siehe platz1.js) – eigener Bereich "/platz1"
+require("./platz1")(io);
 
 /** code -> room */
 const rooms = new Map();

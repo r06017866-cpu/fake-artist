@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0e2a">
+<title>Platz 1 – Die Ranking-Show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a0e2a; --studio: #131a4d; --stage: #1c2466; --stage2: #26307d; --line: rgba(255,255,255,.12);
+    --gold: #ffc93c; --gold2: #e39b14; --gold3: #8a5a00; --cream: #fff6dd; --text: #eef0ff; --muted: #9aa3d6;
+    --red: #ff3b5c; --cyan: #3ee0ff; --green: #2fe39a; --silver: #cfd6ea; --bronze: #e08a4f;
+    --display: "Anton", Impact, "Arial Narrow", sans-serif; --ui: "Outfit", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--night); color: var(--text); font-family: var(--ui); font-size: 16px; line-height: 1.4;
+    overflow-x: hidden;
+  }
+  /* Studio: Scheinwerfer, Bühnenboden */
+  .studio { position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(120% 60% at 50% 110%, #2b2f8f 0%, transparent 60%),
+      radial-gradient(80% 50% at 50% -10%, #1f2770 0%, transparent 70%),
+      linear-gradient(180deg, #0a0e2a 0%, #0e1340 60%, #151a55 100%); }
+  .studio::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: 0; height: 32%;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 60px),
+                repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 30px);
+    transform: perspective(300px) rotateX(55deg); transform-origin: bottom; mask-image: linear-gradient(transparent, #000 70%); }
+  .beam { position: absolute; top: -20vh; width: 46vmax; height: 130vh; transform-origin: 50% 0;
+    background: linear-gradient(180deg, rgba(255,240,190,.22), rgba(255,240,190,0) 75%);
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(6px); mix-blend-mode: screen; }
+  .beam.b1 { left: -8vmax; animation: sweep1 9s ease-in-out infinite alternate; }
+  .beam.b2 { right: -8vmax; animation: sweep2 11s ease-in-out infinite alternate; background: linear-gradient(180deg, rgba(160,220,255,.18), rgba(160,220,255,0) 75%); }
+  @keyframes sweep1 { from { transform: rotate(-28deg); } to { transform: rotate(-6deg); } }
+  @keyframes sweep2 { from { transform: rotate(26deg); } to { transform: rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input {
+    font: inherit; font-size: 17px; color: var(--text); background: rgba(5,8,30,.55); border: 2px solid var(--stage2);
+    border-radius: 12px; padding: 12px 13px; width: 100%; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,201,60,.18); }
+  input::placeholder { color: #6c75b0; }
+
+  #app { max-width: 540px; margin: 0 auto; padding: 12px 16px 120px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .grow { flex: 1; min-width: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .center { text-align: center; }
+  .display { font-family: var(--display); letter-spacing: .5px; font-weight: 400; text-transform: uppercase; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; line-height: 1.05; text-transform: uppercase; letter-spacing: .5px; }
+  h3 { font-family: var(--display); font-weight: 400; font-size: 19px; margin: 0; text-transform: uppercase; letter-spacing: .6px; color: var(--gold); }
+
+  .panel { background: linear-gradient(180deg, rgba(38,48,125,.72), rgba(19,26,77,.82)); border: 1px solid var(--line);
+    border-radius: 18px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(4px); }
+  .btn {
+    border: 0; border-radius: 14px; padding: 15px 16px; font-weight: 800; font-size: 17px; width: 100%; letter-spacing: .3px;
+    background: linear-gradient(180deg, #ffe07a, var(--gold) 45%, var(--gold2)); color: #2b1a00;
+    box-shadow: 0 5px 0 var(--gold3), 0 10px 22px rgba(255,190,40,.25); transition: transform .07s, box-shadow .07s, filter .15s;
+  }
+  .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--gold3); }
+  .btn:disabled { filter: grayscale(.8) brightness(.7); cursor: default; }
+  .btn.red { background: linear-gradient(180deg, #ff7a90, var(--red) 50%, #c81d3c); color: #fff; box-shadow: 0 5px 0 #7d0e22, 0 10px 22px rgba(255,59,92,.25); }
+  .btn.ghost { background: rgba(255,255,255,.06); color: var(--text); box-shadow: inset 0 0 0 2px var(--stage2); }
+  .btn.ghost:active { transform: translateY(2px); }
+  .btn.sm { width: auto; padding: 9px 13px; font-size: 14px; border-radius: 11px; box-shadow: 0 3px 0 var(--gold3); }
+  .btn.ghost.sm { box-shadow: inset 0 0 0 2px var(--stage2); }
+  .icon-btn { background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 12px; height: 40px; min-width: 40px; padding: 0 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .link { background: none; border: 0; text-decoration: underline; color: var(--muted); font-weight: 600; padding: 6px; }
+
+  /* Logo mit Glühbirnen */
+  .marquee { position: relative; display: inline-block; padding: 24px 36px 18px; border-radius: 20px;
+    background: linear-gradient(180deg, #2a1a6e, #170f45); box-shadow: 0 0 0 4px var(--gold2), 0 0 0 7px #3b2200, 0 18px 40px rgba(0,0,0,.5), 0 0 60px rgba(255,190,40,.25); }
+  .marquee::before { content: ""; position: absolute; inset: 7px; border-radius: 14px; pointer-events: none;
+    background:
+      radial-gradient(circle, #fff7c9 0 2.5px, #ffcf4a 3px, transparent 4.5px) 0 0 / 18px 18px repeat-x,
+      radial-gradient(circle, #fff7c9 0 2.5px, #ffcf4a 3px, transparent 4.5px) 0 100% / 18px 18px repeat-x,
+      radial-gradient(circle, #fff7c9 0 2.5px, #ffcf4a 3px, transparent 4.5px) 0 0 / 18px 18px repeat-y,
+      radial-gradient(circle, #fff7c9 0 2.5px, #ffcf4a 3px, transparent 4.5px) 100% 0 / 18px 18px repeat-y;
+    animation: bulbs 1.2s steps(2) infinite; }
+  @keyframes bulbs { 50% { filter: brightness(.55) saturate(.6); } }
+  .logo { font-family: var(--display); font-size: clamp(54px, 17vw, 74px); line-height: .9; letter-spacing: 1px; text-transform: uppercase;
+    background: linear-gradient(180deg, #fffbe6 0%, #ffd965 40%, #f0a417 62%, #ffde7a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #7a4a00) drop-shadow(0 0 18px rgba(255,200,60,.45)); white-space: nowrap; }
+  .logo .one { display: inline-block; transform: rotate(-6deg) translateY(-2px); font-size: 1.15em; margin-left: .08em;
+    background: linear-gradient(180deg, #fffbe6 0%, #ffd965 40%, #f0a417 62%, #ffde7a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero { text-align: center; padding: 30px 0 8px; }
+  .tagline { margin-top: 18px; font-weight: 700; font-size: 17px; color: var(--cream); }
+  .tagline b { color: var(--gold); }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+  .code-input { text-transform: uppercase; letter-spacing: 8px; text-align: center; font-family: var(--display); font-size: 24px; }
+  details.rules summary { font-weight: 800; cursor: pointer; list-style: none; display: flex; justify-content: space-between; color: var(--gold); }
+  details.rules summary::-webkit-details-marker { display: none; }
+  details.rules summary::after { content: "＋"; }
+  details.rules[open] summary::after { content: "－"; }
+  .rules ol { padding-left: 20px; margin: 12px 0 0; display: flex; flex-direction: column; gap: 7px; }
+  .rules .ptsline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* Kopfzeile im Spiel */
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .roundtag { font-family: var(--display); font-size: 15px; letter-spacing: 1px; text-transform: uppercase; background: rgba(255,201,60,.12); color: var(--gold); border: 1px solid rgba(255,201,60,.35); padding: 5px 10px; border-radius: 9px; white-space: nowrap; }
+  .mylogo { font-family: var(--display); font-size: 22px; color: var(--gold); text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+  .score-pill { font-weight: 800; background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 12px; height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Lobby */
+  .roomcode { font-family: var(--display); font-size: 58px; letter-spacing: 10px; line-height: 1; color: var(--gold); text-shadow: 0 3px 0 #6b4300, 0 0 24px rgba(255,200,60,.4); padding-left: 10px; }
+  .plist { display: flex; flex-direction: column; gap: 8px; }
+  .pl { display: flex; align-items: center; gap: 10px; background: rgba(5,8,30,.35); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .pl.off { opacity: .4; }
+  .av { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #0a0e2a; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+  .pl .nm { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 7px; white-space: nowrap; letter-spacing: .3px; text-transform: uppercase; }
+  .tag.gold { background: var(--gold); color: #2b1a00; } .tag.cyan { background: var(--cyan); color: #04202a; } .tag.red { background: var(--red); color: #fff; } .tag.dim { background: rgba(255,255,255,.1); color: var(--muted); }
+  .seg { display: flex; background: rgba(5,8,30,.45); border: 1px solid var(--line); border-radius: 13px; padding: 4px; gap: 4px; }
+  .seg button { flex: 1; border: 0; background: none; border-radius: 10px; padding: 9px 6px; font-weight: 700; color: var(--muted); font-size: 14px; }
+  .seg button.on { background: linear-gradient(180deg, #ffe07a, var(--gold) 60%, var(--gold2)); color: #2b1a00; }
+  .seg button:disabled { cursor: default; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode { text-align: left; border: 2px solid var(--stage2); background: rgba(5,8,30,.35); border-radius: 14px; padding: 11px 12px; }
+  .mode b { display: block; font-size: 15px; margin-bottom: 3px; }
+  .mode span { font-size: 12.5px; color: var(--muted); line-height: 1.3; display: block; }
+  .mode.on { border-color: var(--gold); background: rgba(255,201,60,.1); box-shadow: 0 0 20px rgba(255,201,60,.15); }
+  .mode.on b { color: var(--gold); }
+  .mode:disabled { cursor: default; }
+
+  /* Fragesteller-Spotlight */
+  .spot { text-align: center; padding: 22px 12px; position: relative; }
+  .spot .mic { font-size: 54px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-6deg); } }
+  .spot .who { font-family: var(--display); font-size: 34px; text-transform: uppercase; color: var(--gold); margin-top: 6px; line-height: 1.05; word-break: break-word; }
+  .halo { background: radial-gradient(60% 70% at 50% 30%, rgba(255,230,150,.18), transparent 70%); border-radius: 20px; }
+
+  /* Fragen-Formular */
+  .opt-row { display: flex; gap: 8px; align-items: center; }
+  .opt-num { width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center; font-family: var(--display); color: var(--gold); background: rgba(255,201,60,.1); border: 1px solid rgba(255,201,60,.3); }
+  .opt-del { width: 40px; height: 44px; flex: none; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--muted); font-size: 18px; }
+
+  /* Kategorie-Titel */
+  .q-card { text-align: center; padding: 14px 14px 16px; border-radius: 18px; position: relative;
+    background: linear-gradient(180deg, #2a1a6e, #170f45); box-shadow: 0 0 0 3px var(--gold2), 0 14px 30px rgba(0,0,0,.4); }
+  .q-card .by { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; }
+  .q-card .q { font-family: var(--display); font-size: 30px; line-height: 1.08; text-transform: uppercase; margin-top: 4px; color: #fff; word-break: break-word; }
+
+  /* Ranking-Tafeln */
+  .slots, .pool { display: flex; flex-direction: column; gap: 8px; }
+  .plate { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 12px 6px 6px; border-radius: 14px; width: 100%; text-align: left;
+    background: linear-gradient(180deg, #2c3790, #1b2367); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 0 #0c1140; font-weight: 700; font-size: 17px; }
+  .plate .num { width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center; font-family: var(--display); font-size: 24px;
+    background: linear-gradient(180deg, #ffe07a, var(--gold) 55%, var(--gold2)); color: #2b1a00; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .plate .txt { flex: 1; min-width: 0; word-break: break-word; line-height: 1.2; }
+  .plate.empty { background: rgba(5,8,30,.3); border: 2px dashed rgba(255,255,255,.14); box-shadow: none; color: #59619c; font-weight: 600; }
+  .plate.empty .num { background: rgba(255,255,255,.06); color: #59619c; box-shadow: none; }
+  .plate.next { border-color: rgba(255,201,60,.7); color: var(--gold); }
+  .plate.next .num { background: rgba(255,201,60,.16); color: var(--gold); }
+  .plate.pick { background: linear-gradient(180deg, #34409e, #222b78); }
+  .plate.pick .num { background: rgba(255,255,255,.08); color: var(--muted); font-size: 18px; }
+  .plate .x { color: var(--muted); font-size: 15px; }
+  .plate.filled { animation: slotIn .28s cubic-bezier(.3,1.5,.6,1) both; }
+  @keyframes slotIn { from { transform: scale(.92); opacity: .3; } }
+  .plate.p1 .num { background: linear-gradient(180deg, #fff3b0, #ffd23f 50%, #e39b14); box-shadow: 0 0 14px rgba(255,210,63,.7), inset 0 -3px 0 rgba(0,0,0,.18); }
+
+  /* Auflösung */
+  .board .plate { min-height: 58px; }
+  .plate.hidden-plate { background: repeating-linear-gradient(135deg, #1b2367 0 12px, #20297a 12px 24px); color: #4b5396; }
+  .plate.hidden-plate .num { background: rgba(255,255,255,.07); color: #6c75b0; box-shadow: none; }
+  .plate.fresh { animation: flipIn .65s cubic-bezier(.2,1.4,.5,1) both; box-shadow: 0 0 0 2px var(--gold), 0 0 26px rgba(255,201,60,.55); }
+  .plate.winner { background: linear-gradient(180deg, #5a3d00, #3a2600); border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 34px rgba(255,201,60,.6); font-size: 19px; }
+  .plate.winner.fresh { animation: flipIn .75s cubic-bezier(.2,1.4,.5,1) both, glow 1.4s ease-in-out .75s 3; }
+  @keyframes flipIn { from { transform: perspective(500px) rotateX(-95deg); opacity: 0; } }
+  @keyframes glow { 50% { box-shadow: 0 0 0 3px #fff3b0, 0 0 50px rgba(255,220,100,.9); } }
+  .plate .avg { font-size: 12px; font-weight: 700; color: var(--cyan); background: rgba(62,224,255,.1); padding: 3px 7px; border-radius: 7px; white-space: nowrap; }
+  .drum { text-align: center; font-family: var(--display); color: var(--gold); font-size: 20px; letter-spacing: 1px; text-transform: uppercase; animation: pulse .5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: .45; transform: scale(.97); } }
+
+  .res { display: flex; flex-direction: column; gap: 8px; }
+  .res-row { background: rgba(5,8,30,.35); border: 1px solid var(--line); border-radius: 13px; padding: 9px 11px; }
+  .res-row.me { border-color: rgba(255,201,60,.55); background: rgba(255,201,60,.07); }
+  .res-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .res-head .nm { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .res-head .hits { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .plus { font-family: var(--display); font-size: 22px; color: var(--green); min-width: 46px; text-align: right; }
+  .plus.zero { color: #59619c; }
+  .res-detail { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .mini { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .mini .n { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-family: var(--display); font-size: 14px; flex: none; }
+  .mini.d0 .n { background: var(--green); color: #04261a; }
+  .mini.d1 .n { background: var(--gold); color: #2b1a00; }
+  .mini.dx .n { background: rgba(255,255,255,.1); color: var(--muted); }
+  .mini .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini .why { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); justify-content: center; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+  /* Wer ist fertig */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 99px; background: rgba(5,8,30,.4); border: 1px solid var(--line); font-weight: 600; font-size: 14px; }
+  .chip .av { width: 22px; height: 22px; font-size: 11px; }
+  .chip.done { border-color: rgba(47,227,154,.6); }
+  .chip.done::after { content: "✓"; color: var(--green); font-weight: 800; }
+  .chip.off { opacity: .4; }
+
+  /* Bauchbinde (Lower Third) mit Timer */
+  .lower { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
+  .lower-in { max-width: 540px; margin: 0 auto; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.5); pointer-events: auto; }
+  .lower .lab { background: linear-gradient(180deg, #ff6b84, var(--red)); color: #fff; font-family: var(--display); font-size: 15px; letter-spacing: 1px; text-transform: uppercase; padding: 0 12px; display: flex; align-items: center; white-space: nowrap; }
+  .lower .msg { flex: 1; min-width: 0; background: linear-gradient(180deg, #fffaf0, #f3e7c6); color: #1a1240; font-weight: 700; padding: 10px 12px; font-size: 15px; line-height: 1.25; position: relative; }
+  .lower .time { background: #0a0e2a; color: var(--gold); font-family: var(--display); font-size: 22px; min-width: 64px; display: flex; align-items: center; justify-content: center; border-left: 3px solid var(--gold); }
+  .lower .time.hurry { color: var(--red); animation: pulse .5s ease-in-out infinite alternate; }
+  .lower .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red); transition: width .25s linear; }
+
+  /* Ende */
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 22px 0 4px; }
+  .pod { flex: 1; max-width: 140px; text-align: center; }
+  .pod .crown { font-size: 30px; height: 36px; }
+  .pod .nm { font-weight: 800; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+  .pod .blk { border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; padding-top: 10px; font-family: var(--display); color: #1a1240; position: relative; overflow: hidden; animation: rise .8s cubic-bezier(.2,1.2,.4,1) both; transform-origin: bottom; }
+  .pod .blk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%); animation: shine 2.6s ease-in-out infinite; }
+  @keyframes rise { from { transform: scaleY(0); } }
+  @keyframes shine { from { transform: translateX(-120%); } 60%, to { transform: translateX(120%); } }
+  .pod .blk .place { font-size: 40px; line-height: 1; }
+  .pod .blk .pt { font-size: 16px; font-family: var(--ui); font-weight: 800; }
+  .pod.p1 .blk { height: 160px; background: linear-gradient(180deg, #fff3b0, var(--gold) 40%, var(--gold2)); animation-delay: .5s; }
+  .pod.p2 .blk { height: 118px; background: linear-gradient(180deg, #fff, var(--silver) 50%, #9aa3c0); animation-delay: .25s; }
+  .pod.p3 .blk { height: 88px; background: linear-gradient(180deg, #ffd2b0, var(--bronze) 50%, #a8592a); }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
+
+  /* Modal & Toast */
+  .modal-bg { position: fixed; inset: 0; background: rgba(3,5,20,.7); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+  .modal { background: linear-gradient(180deg, #202a78, #131a4d); border-top: 3px solid var(--gold2); border-radius: 22px 22px 0 0; width: 100%; max-width: 540px; padding: 18px 16px 28px; max-height: 85vh; overflow: auto; }
+  #toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%) translateY(-120px); background: var(--cream); color: #1a1240; padding: 11px 16px; border-radius: 12px; font-weight: 700; z-index: 30; transition: transform .25s, visibility .25s; max-width: 90vw; text-align: center; visibility: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  #toast.show { transform: translateX(-50%) translateY(0); visibility: visible; }
+  .conn { position: fixed; top: 0; left: 0; right: 0; background: var(--red); color: #fff; text-align: center; font-weight: 800; font-size: 13px; padding: 4px; z-index: 40; display: none; }
+  .pop { animation: pop .45s cubic-bezier(.3,1.6,.6,1) both; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .score-table { display: flex; flex-direction: column; gap: 6px; }
+  .st-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(5,8,30,.35); }
+  .st-row .rk { font-family: var(--display); width: 26px; text-align: center; color: var(--gold); font-size: 18px; }
+  .st-row .nm { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-row .sc { font-family: var(--display); font-size: 20px; }
+  .st-row.me { background: rgba(255,201,60,.12); }
+  @media (min-width: 700px) { #app { padding-top: 24px; } .hero .logo { font-size: 88px; } }
+</style>
+</head>
+<body>
+<div class="studio"><div class="beam b1"></div><div class="beam b2"></div></div>
+<div class="conn" id="conn">Verbindung wird wiederhergestellt …</div>
+<div id="app"></div>
+<div id="lower"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+"use strict";
+const socket = io("/platz1");
+const store = {
+  get(k) { try { return localStorage.getItem("platz1:" + k); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem("platz1:" + k) : localStorage.setItem("platz1:" + k, v); } catch {} },
+};
+let myId = store.get("id");
+if (!myId) { myId = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set("id", myId); }
+
+const COLORS = ["#ffc93c", "#3ee0ff", "#ff6b84", "#2fe39a", "#b38cff", "#ff9f43", "#7cd7ff", "#f78fb3", "#c8e65c", "#ffd8a8", "#9ad0ff", "#e0a3ff"];
+const MIN_OPT = 3, MAX_OPT = 6;
+
+const S = { state: null, offset: 0, wantRoom: store.get("room") };
+const L = {
+  name: store.get("name") || "", joinCode: "", menu: false, scores: false, muted: store.get("muted") === "1",
+  ask: null, askRound: -1, askRev: 0,
+  order: [], orderRound: -1,
+  reveal: { round: -1, step: 0, drum: false, timer: null }, expand: new Set(), confettiFor: "",
+};
+const urlCode = (new URLSearchParams(location.search).get("r") || "").toUpperCase().slice(0, 4);
+if (urlCode) L.joinCode = urlCode;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const player = (id) => S.state?.players.find((p) => p.id === id);
+const colorOf = (id) => { const i = S.state ? S.state.players.findIndex((p) => p.id === id) : 0; return COLORS[(i < 0 ? 0 : i) % COLORS.length]; };
+const nameOf = (id) => player(id)?.name || "?";
+const isHost = () => S.state && S.state.hostId === myId;
+const seenAnim = new Set();
+const anim = (key, cls) => (seenAnim.has(key) ? "" : (seenAnim.add(key), cls)); // Animation nur beim ersten Anzeigen
+const av = (id, name) => `<span class="av" style="background:${colorOf(id)}">${esc((name || nameOf(id) || "?").trim().charAt(0).toUpperCase())}</span>`;
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+// ---------------- Sound (kurze Synth-Töne, kein Download) ----------------
+const Snd = {
+  ctx: null,
+  init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } if (this.ctx?.state === "suspended") this.ctx.resume(); },
+  tone(freq, dur = .12, type = "triangle", vol = .12, when = 0) {
+    if (L.muted || !this.ctx) return;
+    const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + dur + .02);
+  },
+  tap(i) { this.tone(440 + i * 70, .09, "triangle", .1); },
+  ding() { this.tone(880, .25, "sine", .14); this.tone(1320, .3, "sine", .07, .03); },
+  drum() { if (L.muted || !this.ctx) return; for (let i = 0; i < 18; i++) this.tone(90 + Math.random() * 30, .06, "square", .05, i * .07); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .35, "sawtooth", .07, i * .12)); this.tone(1047, .7, "triangle", .1, .5); },
+};
+document.addEventListener("pointerdown", () => Snd.init(), { once: false, passive: true });
+
+// ---------------- Socket ----------------
+socket.on("connect", () => {
+  $("conn").style.display = "none";
+  if (S.wantRoom) socket.emit("join", { code: S.wantRoom, playerId: myId, name: L.name });
+});
+socket.on("disconnect", () => { if (S.state) $("conn").style.display = "block"; });
+socket.on("toast", toast);
+socket.on("noroom", () => { S.wantRoom = null; store.set("room", null); S.state = null; history.replaceState(null, "", location.pathname); render(); });
+socket.on("kicked", (msg) => { toast(msg); S.wantRoom = null; store.set("room", null); S.state = null; render(); });
+socket.on("dice", (q) => { if (!L.ask) return; L.ask.category = q.category; L.ask.options = [...q.options]; L.askRev++; render(); });
+socket.on("state", (st) => {
+  S.state = st; S.offset = st.serverNow - Date.now();
+  S.wantRoom = st.code; store.set("room", st.code);
+  if (new URLSearchParams(location.search).get("r") !== st.code) history.replaceState(null, "", location.pathname + "?r=" + st.code);
+  if (st.phase === "ask" && st.canAsk && L.askRound !== st.roundNo) {
+    L.askRound = st.roundNo; L.askRev++;
+    const d = st.askDraft;
+    L.ask = { category: d?.category || "", options: d?.options?.length ? [...d.options] : ["", "", "", ""] };
+    while (L.ask.options.length < MIN_OPT) L.ask.options.push("");
+  }
+  if (st.phase === "rank" && L.orderRound !== st.roundNo) { L.orderRound = st.roundNo; L.order = [...(st.myDraft || [])]; }
+  if (st.phase === "reveal" && L.reveal.round !== st.roundNo) startReveal(st);
+  if (st.phase !== "reveal") { clearTimeout(L.reveal.timer); L.reveal.drum = false; }
+  if (st.phase === "end") maybeConfetti(st);
+  render();
+});
+
+// ---------------- Auflösung (Animation) ----------------
+function startReveal(st) {
+  clearTimeout(L.reveal.timer);
+  L.expand = new Set([myId]);
+  const res = st.results, n = st.options.length;
+  L.reveal = { round: st.roundNo, step: 0, drum: false, timer: null };
+  if (!res || res.void) { L.reveal.step = n; return; }
+  const tick = () => {
+    const r = L.reveal; if (r.round !== st.roundNo) return;
+    if (r.step === n - 1 && !r.drum) { r.drum = true; Snd.drum(); render(); r.timer = setTimeout(tick, 1500); return; }
+    r.drum = false; r.step++;
+    if (r.step === n) Snd.fanfare(); else Snd.ding();
+    render();
+    if (r.step < n) r.timer = setTimeout(tick, 1150);
+  };
+  L.reveal.timer = setTimeout(tick, 900);
+}
+function skipReveal() {
+  const st = S.state; if (!st || st.phase !== "reveal") return;
+  clearTimeout(L.reveal.timer); L.reveal.step = st.options.length; L.reveal.drum = false; render();
+}
+
+// ---------------- Render ----------------
+let lastKey = "";
+function screenKey() {
+  const s = S.state;
+  if (!s) return "home|" + (S.wantRoom ? "joining" : "");
+  // Formulare nur neu aufbauen, wenn es wirklich nötig ist (sonst springt der Cursor)
+  if (s.phase === "rank" && s.amRanker && !s.mySubmitted) return "rank-input|" + s.roundNo + "|" + L.order.join() + "|" + s.category;
+  if (s.phase === "ask" && s.canAsk) return "ask-form|" + s.roundNo + "|" + L.askRev + "|" + s.settings.mode + "|" + s.roundNo + "/" + s.totalRounds;
+  const { serverNow, deadline, ...rest } = s;
+  return JSON.stringify(rest) + "|" + L.order.join() + "|" + L.reveal.step + L.reveal.drum + "|" + [...L.expand].join();
+}
+
+function render() {
+  const key = screenKey();
+  if (key !== lastKey) {
+    lastKey = key;
+    const active = document.activeElement && document.activeElement.id;
+    const sel = active && document.activeElement.selectionStart;
+    $("app").innerHTML = build();
+    if (active && $(active)) { const el = $(active); el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch {} }
+  }
+  const ch = $("chips"); if (ch && s0()) ch.innerHTML = chipsHtml();
+  renderLower();
+  renderModal();
+  tickTimer();
+}
+const s0 = () => S.state && S.state.phase === "rank";
+function chipsHtml() {
+  return S.state.players.filter((p) => p.ranking).map((p) => `<span class="chip ${p.submitted ? "done" : ""} ${p.connected ? "" : "off"}">${av(p.id, p.name)}${esc(p.name)}</span>`).join("");
+}
+
+function build() {
+  const s = S.state;
+  if (!s) return S.wantRoom ? `<div class="hero"><div class="marquee"><div class="logo">Platz <span class="one">1</span></div></div><p class="muted" style="margin-top:28px">Verbinde mit Raum ${esc(S.wantRoom)} …</p><button class="link" onclick="forget()">Abbrechen</button></div>` : buildHome();
+  const top = s.phase === "lobby" ? "" : buildTop();
+  switch (s.phase) {
+    case "lobby": return buildLobby();
+    case "ask": return top + buildAsk();
+    case "rank": return top + buildRank();
+    case "reveal": return top + buildReveal();
+    case "end": return buildEnd();
+  }
+  return "";
+}
+
+function buildHome() {
+  return `
+  <div class="hero">
+    <div class="marquee"><div class="logo">Platz <span class="one">1</span></div></div>
+    <div class="tagline">Die Ranking-Show: <b>Wer schätzt die Rangliste richtig ein?</b></div>
+  </div>
+  <div class="stack" style="margin-top:18px">
+    <div class="panel stack">
+      <input id="nameIn" maxlength="14" placeholder="Dein Name" value="${esc(L.name)}" oninput="L.name=this.value" autocomplete="nickname">
+      ${urlCode ? `<button class="btn" onclick="join()">Raum ${esc(urlCode)} beitreten</button>` : `
+      <button class="btn" onclick="create()">🎬 Neue Show starten</button>
+      <div class="divider">oder mitspielen</div>
+      <div class="row"><input id="codeIn" class="code-input grow" maxlength="4" placeholder="CODE" value="${esc(L.joinCode)}" oninput="L.joinCode=this.value.toUpperCase();this.value=L.joinCode" onkeydown="if(event.key==='Enter')join()" autocapitalize="characters" autocomplete="off">
+      <button class="btn ghost" style="width:auto" onclick="join()">Los</button></div>`}
+    </div>
+    <details class="panel rules">
+      <summary>So funktioniert's</summary>
+      <ol>
+        <li>Reihum ist jemand <b>Fragesteller</b>: Kategorie und 3–6 Antworten eintippen, z.B. «Bester Fussballer»: Messi, Ronaldo, Neymar … Oder mit 🎲 eine fertige Frage nehmen.</li>
+        <li>Alle bringen die Antworten in eine Reihenfolge: einfach antippen, zuerst Platz 1.</li>
+        <li><b>Gedanken lesen:</b> Der Fragesteller rankt heimlich, alle anderen erraten seine Rangliste.<br><b>Mit der Masse:</b> Die Durchschnitts-Rangliste aller ist die richtige.</li>
+        <li>Die Rangliste wird Platz für Platz aufgedeckt. Wer am Schluss am meisten Punkte hat, steht auf Platz 1.</li>
+      </ol>
+      <div class="rules ptsline"><span class="tag gold">Genau richtig = 3 Punkte</span><span class="tag cyan">1 Platz daneben = 1 Punkt</span></div>
+    </details>
+    <p class="center small muted">3–12 Spieler · jeder am eigenen Handy</p>
+  </div>`;
+}
+
+function buildTop() {
+  const s = S.state, me = player(myId);
+  return `<div class="topbar">
+    <span class="mylogo">Platz 1</span>
+    <span class="roundtag">Runde ${Math.min(s.roundNo, s.totalRounds)}/${s.totalRounds}</span>
+    <span class="grow"></span>
+    <button class="score-pill" onclick="L.scores=true;renderModal()" aria-label="Punktestand">🏆 ${me ? me.score : 0}</button>
+    <button class="icon-btn" onclick="L.menu=true;renderModal()" aria-label="Menü">☰</button>
+  </div>`;
+}
+
+const MODE_TXT = {
+  mind: ["🔮 Gedanken lesen", "Errate die Rangliste des Fragestellers."],
+  crowd: ["👥 Mit der Masse", "Liege nah am Durchschnitt der Gruppe."],
+};
+
+function buildLobby() {
+  const s = S.state, host = isHost(), st = s.settings;
+  const conn = s.players.filter((p) => p.connected).length;
+  const mode = (m) => `<button class="mode ${st.mode === m ? "on" : ""}" ${host ? `onclick="setSetting('mode','${m}')"` : "disabled"}><b>${MODE_TXT[m][0]}</b><span>${MODE_TXT[m][1]}</span></button>`;
+  const seg = (k, vals, fmt) => `<div class="seg">${vals.map((v) => `<button class="${st[k] === v ? "on" : ""}" ${host ? `onclick="setSetting('${k}',${v})"` : "disabled"}>${fmt(v)}</button>`).join("")}</div>`;
+  return `
+  <div class="stack">
+    <div class="row" style="margin-top:4px"><span class="mylogo">Platz 1</span><span class="grow"></span><button class="icon-btn" onclick="leave()">Verlassen</button></div>
+    <div class="panel center">
+      <div class="small muted" style="text-transform:uppercase;letter-spacing:2px;font-weight:700">Raumcode</div>
+      <div class="roomcode">${esc(s.code)}</div>
+      <button class="btn ghost sm" style="margin-top:10px" onclick="share()">🔗 Link teilen</button>
+    </div>
+    <div class="panel stack">
+      <div class="row"><h3 class="grow">Kandidaten</h3><span class="muted small">${conn}/12</span></div>
+      <div class="plist">${s.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}">${av(p.id, p.name)}<span class="nm">${esc(p.name)}</span>${p.id === s.hostId ? `<span class="tag gold">Host</span>` : ""}${p.id === myId ? `<span class="tag dim">Du</span>` : ""}</div>`).join("")}</div>
+    </div>
+    <div class="panel stack">
+      <h3>Spielmodus</h3>
+      <div class="modes">${mode("mind")}${mode("crowd")}</div>
+      <h3 style="margin-top:4px">Zeit zum Ranken</h3>
+      ${seg("rankTime", [30, 45, 60, 90], (v) => v + " s")}
+      <h3 style="margin-top:4px">Jeder ist Fragesteller</h3>
+      ${seg("cycles", [1, 2, 3], (v) => v + "×")}
+      <p class="small muted" style="margin:0">${conn} Spieler × ${st.cycles} = ${conn * st.cycles} Runden${host ? "" : " · Nur der Host kann das ändern."}</p>
+    </div>
+    ${host ? `<button class="btn" onclick="emit('start')" ${conn < 3 ? "disabled" : ""}>${conn < 3 ? "Warte auf mindestens 3 Spieler" : "🎬 Show starten"}</button>` : `<p class="center muted">Warte, bis ${esc(nameOf(s.hostId))} die Show startet …</p>`}
+  </div>`;
+}
+
+function buildAsk() {
+  const s = S.state;
+  if (!s.canAsk) {
+    return `<div class="panel spot halo ${anim("spot" + s.roundNo, "pop")}">
+      <div class="mic">🎤</div>
+      <div class="small muted" style="text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-top:6px">Im Scheinwerferlicht</div>
+      <div class="who">${esc(nameOf(s.askerId))}</div>
+      <p class="muted" style="margin:10px 0 0">überlegt sich gerade eine Frage …</p>
+    </div>
+    <p class="center small muted" style="margin-top:16px">${s.settings.mode === "mind" ? `🔮 Gedanken lesen: Ihr müsst gleich erraten, wie ${esc(nameOf(s.askerId))} rankt.` : "👥 Mit der Masse: Wer am nächsten am Gruppen-Durchschnitt liegt, gewinnt."}</p>`;
+  }
+  const a = L.ask;
+  return `<div class="stack">
+    <div class="panel stack">
+      <div class="row"><h2 class="grow">Deine Frage</h2><button class="btn ghost sm" onclick="dice()">🎲 Fertige Frage</button></div>
+      <input id="catIn" maxlength="70" placeholder="Kategorie, z.B. Bester Fussballer" value="${esc(a.category)}" oninput="L.ask.category=this.value;draftSoon()" onkeydown="if(event.key==='Enter'){event.preventDefault();$('opt0')?.focus()}">
+      <div class="stack" style="gap:8px">
+        ${a.options.map((o, i) => `<div class="opt-row"><span class="opt-num">${i + 1}</span>
+          <input id="opt${i}" class="grow" maxlength="30" placeholder="Antwort ${i + 1}" value="${esc(o)}" oninput="L.ask.options[${i}]=this.value;draftSoon()" onkeydown="optKey(event,${i})">
+          ${a.options.length > MIN_OPT ? `<button class="opt-del" onclick="delOpt(${i})" aria-label="Antwort entfernen">×</button>` : ""}</div>`).join("")}
+      </div>
+      ${a.options.length < MAX_OPT ? `<button class="btn ghost sm" style="align-self:flex-start" onclick="addOpt()">＋ Antwort</button>` : ""}
+      <p class="small muted" style="margin:0">Die Reihenfolge hier ist egal, sie wird für alle gemischt. ${s.settings.mode === "mind" ? "Danach rankst du <b>heimlich</b> deine eigene Meinung." : "Danach rankst du auch mit."}</p>
+    </div>
+    <button class="btn" onclick="sendAsk()">🎤 Frage stellen</button>
+  </div>`;
+}
+
+function buildRank() {
+  const s = S.state, n = s.options.length;
+  const asker = s.askerId === myId, mind = s.settings.mode === "mind";
+  const head = `<div class="q-card ${anim("q" + s.roundNo, "pop")}"><div class="by">${s.randomQuestion ? "🎲 Zufallsfrage" : "Frage von " + esc(nameOf(s.askerId))}</div><div class="q">${esc(s.category)}</div></div>`;
+  const hint = !s.amRanker ? "Du bist mitten in der Runde dazugekommen. Ab der nächsten Runde spielst du mit."
+    : mind ? (asker ? "Rank <b>ehrlich nach deiner Meinung</b>. Die anderen versuchen, genau das zu erraten." : `Wie würde <b>${esc(nameOf(s.askerId))}</b> ranken? Tippe zuerst Platz 1 an.`)
+    : "Rank nach deiner Meinung. Die Durchschnitts-Rangliste von allen ist die richtige. Tippe zuerst Platz 1 an.";
+  const chips = `<div class="chips" id="chips">${chipsHtml()}</div>`;
+  if (!s.amRanker) return `<div class="stack">${head}<p class="center muted">${hint}</p>${chips}</div>`;
+  if (s.mySubmitted) {
+    return `<div class="stack">${head}
+      <div class="panel stack"><div class="row"><h3 class="grow">Eingeloggt ✓</h3><button class="btn ghost sm" onclick="emit('unsubmit')">Ändern</button></div>
+      <div class="slots">${L.order.map((o, i) => `<div class="plate ${i === 0 ? "p1" : ""}"><span class="num">${i + 1}</span><span class="txt">${esc(s.options[o])}</span></div>`).join("")}</div></div>
+      <p class="center small muted" style="margin:0">Warte auf die anderen …</p>${chips}</div>`;
+  }
+  const rest = [...Array(n).keys()].filter((i) => !L.order.includes(i));
+  const slots = [...Array(Math.min(n, L.order.length + 1)).keys()].map((i) => {
+    const o = L.order[i];
+    if (o == null) return `<div class="plate empty next"><span class="num">${i + 1}</span><span class="txt">${i === 0 ? "Tippe unten, was auf Platz 1 kommt" : "Was kommt auf Platz " + (i + 1) + "?"}</span></div>`;
+    return `<button class="plate ${anim("slot" + s.roundNo + ":" + i + ":" + o, "filled")} ${i === 0 ? "p1" : ""}" onclick="unpick(${i})"><span class="num">${i + 1}</span><span class="txt">${esc(s.options[o])}</span><span class="x">✕</span></button>`;
+  }).join("");
+  return `<div class="stack">${head}
+    <p class="center small" style="margin:2px 0 0;color:var(--cream)">${hint}</p>
+    <div class="panel stack">
+      <div class="row"><h3 class="grow">Deine Rangliste</h3>${L.order.length ? `<button class="link" style="padding:0" onclick="resetOrder()">Neu anfangen</button>` : ""}</div>
+      <div class="slots">${slots}</div>
+    </div>
+    ${rest.length ? `<div class="pool">${rest.map((o) => `<button class="plate pick" onclick="pick(${o})"><span class="num">＋</span><span class="txt">${esc(s.options[o])}</span></button>`).join("")}</div>`
+      : `<button class="btn ${anim("sub" + s.roundNo + ":" + L.order.join(), "pop")}" onclick="submitRank()">🔒 Antwort einloggen</button>`}
+    ${chips}
+  </div>`;
+}
+
+function buildReveal() {
+  const s = S.state, res = s.results, n = s.options.length, mind = res.mode === "mind";
+  const head = `<div class="q-card"><div class="by">${mind ? "So hat " + esc(nameOf(s.askerId)) + " gerankt" : "So hat die Gruppe gerankt"}</div><div class="q">${esc(s.category)}</div></div>`;
+  if (res.void) {
+    return `<div class="stack">${head}<div class="panel center"><p style="margin:0">${esc(res.note)}</p></div>${nextBtn()}</div>`;
+  }
+  const step = L.reveal.step, done = step >= n;
+  const rows = res.key.map((o, i) => {
+    const shown = i >= n - step; // von unten nach oben
+    const fresh = shown && i === n - step ? anim("rev" + s.roundNo + ":" + step, "fresh") : "";
+    if (!shown) return `<div class="plate hidden-plate"><span class="num">${i + 1}</span><span class="txt">? ? ?</span></div>`;
+    const avg = res.avg ? `<span class="avg">Ø ${String(res.avg[o]).replace(".", ",")}</span>` : "";
+    return `<div class="plate ${i === 0 ? "winner p1" : ""} ${fresh}"><span class="num">${i + 1}</span><span class="txt">${esc(s.options[o])}</span>${avg}</div>`;
+  }).join("");
+  let out = `<div class="stack">${head}
+    <div class="board slots" ${done ? "" : `onclick="skipReveal()"`}>${rows}</div>
+    ${L.reveal.drum ? `<div class="drum">🥁 Und auf Platz 1 …</div>` : ""}
+    ${!done && !L.reveal.drum ? `<button class="link center" style="align-self:center" onclick="skipReveal()">Überspringen</button>` : ""}`;
+  if (done) {
+    const posKey = new Map(res.key.map((o, i) => [o, i]));
+    const rowsHtml = res.entries.map((e) => {
+      const exact = e.diffs.filter((d) => d === 0).length, near = e.diffs.filter((d) => d === 1).length;
+      const open = L.expand.has(e.pid);
+      const detail = open ? `<div class="res-detail">${e.ranking.map((o, i) => {
+        const d = e.diffs[o], cls = d === 0 ? "d0" : d === 1 ? "d1" : "dx";
+        return `<div class="mini ${cls}"><span class="n">${i + 1}</span><span class="lbl">${esc(s.options[o])}</span><span class="why">${d === 0 ? "genau ✓" : "richtig: Platz " + (posKey.get(o) + 1)}</span></div>`;
+      }).join("")}</div>` : "";
+      return `<div class="res-row ${e.pid === myId ? "me" : ""}"><div class="res-head" onclick="toggleExp('${e.pid}')">${av(e.pid)}<span class="nm">${esc(nameOf(e.pid))}${e.pts === res.max ? " 🎯" : ""}</span><span class="hits">${exact} genau · ${near} knapp</span><span class="plus ${e.pts ? "" : "zero"}">+${e.pts}</span></div>${detail}</div>`;
+    }).join("");
+    const askerRow = mind && res.askerPts != null ? `<div class="res-row ${s.askerId === myId ? "me" : ""}"><div class="res-head">${av(s.askerId)}<span class="nm">${esc(nameOf(s.askerId))} <span class="tag gold">🎤</span></span><span class="hits">Ø der anderen</span><span class="plus ${res.askerPts ? "" : "zero"}">+${res.askerPts}</span></div></div>` : "";
+    const worst = !mind && res.entries.length > 2 ? res.entries[res.entries.length - 1] : null;
+    out += `<div class="panel stack ${anim("res" + s.roundNo, "pop")}">
+      <div class="row"><h3 class="grow">Punkte dieser Runde</h3><span class="small muted">max. ${res.max}</span></div>
+      <div class="res">${rowsHtml}${askerRow}</div>
+      <div class="legend"><span><i style="background:var(--green)"></i>genau (3)</span><span><i style="background:var(--gold)"></i>1 daneben (1)</span><span>Antippen für Details</span></div>
+      ${worst && worst.pts < res.entries[0].pts ? `<p class="center small muted" style="margin:0">😬 Am weitesten weg von der Masse: <b style="color:var(--text)">${esc(nameOf(worst.pid))}</b></p>` : ""}
+      ${res.note ? `<p class="center small muted" style="margin:0">${esc(res.note)}</p>` : ""}
+    </div>${nextBtn()}`;
+  }
+  return out + `</div>`;
+}
+
+function nextBtn() {
+  const s = S.state;
+  const can = isHost() || s.askerId === myId;
+  const last = s.roundNo >= s.totalRounds;
+  return can ? `<button class="btn" onclick="emit('next')">${last ? "🏆 Zur Siegerehrung" : "▶ Nächste Runde"}</button>`
+    : `<p class="center small muted">Warte auf ${esc(nameOf(s.hostId))} oder ${esc(nameOf(s.askerId))} …</p>`;
+}
+
+function sortedPlayers() { return [...S.state.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de")); }
+function rankOf(list, i) { let r = i; while (r > 0 && list[r - 1].score === list[i].score) r--; return r + 1; }
+
+function buildEnd() {
+  const s = S.state, list = sortedPlayers();
+  const pod = (i, cls) => {
+    const p = list[i]; if (!p) return `<div class="pod ${cls}"></div>`;
+    return `<div class="pod ${cls}"><div class="crown">${i === 0 ? "👑" : ""}</div><div class="nm">${esc(p.name)}</div><div class="blk"><span class="place">${rankOf(list, i)}</span><span class="pt">${p.score} P.</span></div></div>`;
+  };
+  return `<div class="stack">
+    <div class="center" style="margin-top:12px"><div class="marquee" style="padding:14px 30px 12px"><div class="logo" style="font-size:clamp(34px,11vw,46px)">Siegerehrung</div></div></div>
+    ${s.endNote ? `<p class="center muted" style="margin:0">${esc(s.endNote)}</p>` : ""}
+    <div class="podium">${pod(1, "p2")}${pod(0, "p1")}${pod(2, "p3")}</div>
+    <div class="panel"><div class="score-table">${list.map((p, i) => `<div class="st-row ${p.id === myId ? "me" : ""}"><span class="rk">${rankOf(list, i)}</span>${av(p.id, p.name)}<span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></div>`).join("")}</div></div>
+    ${isHost() ? `<button class="btn" onclick="emit('toLobby')">🔁 Neue Show (zurück zur Lobby)</button>` : `<p class="center small muted">${esc(nameOf(s.hostId))} kann eine neue Show starten.</p>`}
+    <button class="btn ghost" onclick="leave()">Verlassen</button>
+  </div>`;
+}
+
+// Bauchbinde unten: was gerade passiert + Timer
+function renderLower() {
+  const s = S.state;
+  let lab = "", msg = "";
+  if (s) {
+    const asker = s.askerId === myId;
+    if (s.phase === "ask") { lab = "Live"; msg = asker ? "🎤 Du bist dran! Stell eine Frage." : `🎤 ${esc(nameOf(s.askerId))} stellt die Frage`; }
+    else if (s.phase === "rank") {
+      const total = s.players.filter((p) => p.ranking && p.connected).length, done = s.players.filter((p) => p.ranking && p.submitted).length;
+      lab = "Ranken"; msg = s.mySubmitted ? `🔒 Eingeloggt · ${done}/${total} fertig` : `⏱ Alle ranken! · ${done}/${total} fertig`;
+    } else if (s.phase === "reveal") {
+      lab = "Auflösung";
+      const e = s.results?.entries.find((x) => x.pid === myId);
+      const mine = e ? e.pts : (s.askerId === myId ? s.results?.askerPts : null);
+      msg = L.reveal.step < s.options.length && !s.results?.void ? "🥁 Die Rangliste wird aufgedeckt …" : (mine != null ? `Du holst <b>+${mine}</b> Punkte` : "Runde vorbei");
+    }
+  }
+  const box = $("lower");
+  if (!lab) { box.innerHTML = ""; return; }
+  const timed = s.deadline && (s.phase === "ask" || s.phase === "rank");
+  const sig = lab + msg + timed;
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.innerHTML = `<div class="lower"><div class="lower-in"><span class="lab">${lab}</span><span class="msg">${msg}${timed ? `<span class="bar" id="tbar"></span>` : ""}</span>${timed ? `<span class="time" id="timer"></span>` : ""}</div></div>`;
+  tickTimer();
+}
+
+function tickTimer() {
+  const s = S.state, t = $("timer"), bar = $("tbar");
+  if (!s || !t || !s.deadline) return;
+  const left = Math.max(0, s.deadline - (Date.now() + S.offset));
+  const total = (s.phase === "ask" ? 90 : s.settings.rankTime) * 1000;
+  const sec = Math.ceil(left / 1000);
+  t.textContent = sec;
+  t.classList.toggle("hurry", sec <= 10);
+  if (bar) bar.style.width = Math.min(100, (left / total) * 100) + "%";
+}
+setInterval(tickTimer, 250);
+
+function renderModal() {
+  const m = $("modal"), s = S.state;
+  if (!s || (!L.menu && !L.scores)) { m.innerHTML = ""; return; }
+  const close = `onclick="if(event.target===this){L.menu=false;L.scores=false;renderModal()}"`;
+  if (L.scores) {
+    const list = sortedPlayers();
+    m.innerHTML = `<div class="modal-bg" ${close}><div class="modal stack"><div class="row"><h2 class="grow">Punktestand</h2><button class="icon-btn" onclick="L.scores=false;renderModal()">✕</button></div>
+      <div class="score-table">${list.map((p, i) => `<div class="st-row ${p.id === myId ? "me" : ""}"><span class="rk">${rankOf(list, i)}</span>${av(p.id, p.name)}<span class="nm">${esc(p.name)}${p.connected ? "" : " <span class='tag dim'>weg</span>"}</span><span class="sc">${p.score}</span></div>`).join("")}</div>
+      <p class="small muted center" style="margin:0">${MODE_TXT[s.settings.mode][0]} · ${s.totalRounds} Runden</p></div></div>`;
+    return;
+  }
+  m.innerHTML = `<div class="modal-bg" ${close}><div class="modal stack"><div class="row"><h2 class="grow">Menü</h2><button class="icon-btn" onclick="L.menu=false;renderModal()">✕</button></div>
+    <div class="row"><span class="grow">Raumcode <b style="color:var(--gold);letter-spacing:2px">${esc(s.code)}</b></span><button class="btn ghost sm" onclick="share()">🔗 Teilen</button></div>
+    <button class="btn ghost" onclick="toggleMute()">${L.muted ? "🔇 Ton ist aus" : "🔊 Ton ist an"}</button>
+    ${isHost() ? `<button class="btn ghost" onclick="L.menu=false;emit('toLobby')">Show abbrechen (zur Lobby)</button>` : ""}
+    <button class="btn red" onclick="leave()">Raum verlassen</button></div></div>`;
+}
+
+// ---------------- Konfetti ----------------
+function maybeConfetti(st) {
+  const key = st.code + ":" + st.totalRounds + ":" + st.players.map((p) => p.score).join();
+  if (L.confettiFor === key) return;
+  L.confettiFor = key; Snd.fanfare();
+  const c = $("confetti"), ctx = c.getContext("2d");
+  c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio);
+  const cols = ["#ffc93c", "#fff3b0", "#3ee0ff", "#ff6b84", "#2fe39a", "#b38cff"];
+  const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function frame(t) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of ps) { p.x += p.vx; p.y += p.vy; p.vy += .03; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+    if (t - t0 < 5000) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  })(t0);
+}
+
+// ---------------- Aktionen ----------------
+function emit(ev, data) { socket.emit(ev, data); }
+function cleanName() { L.name = (L.name || "").trim(); store.set("name", L.name); return L.name; }
+function create() {
+  if (!cleanName()) { toast("Bitte gib einen Namen ein."); $("nameIn")?.focus(); return; }
+  socket.emit("create", { name: L.name, playerId: myId });
+}
+function join() {
+  const code = (urlCode || L.joinCode || "").trim().toUpperCase();
+  if (!cleanName()) { toast("Bitte gib einen Namen ein."); $("nameIn")?.focus(); return; }
+  if (code.length !== 4) { toast("Der Code hat 4 Buchstaben."); return; }
+  S.wantRoom = code;
+  socket.emit("join", { code, name: L.name, playerId: myId });
+  render();
+}
+function forget() { S.wantRoom = null; store.set("room", null); history.replaceState(null, "", location.pathname); lastKey = ""; render(); }
+function leave() {
+  socket.emit("leave"); S.state = null; S.wantRoom = null; store.set("room", null); L.menu = false; L.scores = false;
+  history.replaceState(null, "", location.pathname); lastKey = ""; render();
+}
+function setSetting(k, v) { emit("settings", { ...S.state.settings, [k]: v }); }
+async function share() {
+  const url = location.origin + "/platz1?r=" + S.state.code;
+  if (navigator.share) { try { await navigator.share({ title: "Platz 1", text: "Komm in meine Ranking-Show! Raum " + S.state.code, url }); return; } catch {} }
+  try { await navigator.clipboard.writeText(url); toast("Link kopiert!"); } catch { prompt("Link kopieren:", url); }
+}
+function toggleMute() { L.muted = !L.muted; store.set("muted", L.muted ? "1" : "0"); renderModal(); }
+
+// Frage stellen
+let draftT = null;
+function draftSoon() { clearTimeout(draftT); draftT = setTimeout(() => emit("askDraft", L.ask), 400); }
+function dice() { emit("dice"); }
+function addOpt() { if (L.ask.options.length >= MAX_OPT) return; L.ask.options.push(""); L.askRev++; render(); $("opt" + (L.ask.options.length - 1))?.focus(); }
+function delOpt(i) { if (L.ask.options.length <= MIN_OPT) return; L.ask.options.splice(i, 1); L.askRev++; render(); draftSoon(); }
+function optKey(e, i) {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const next = $("opt" + (i + 1));
+  if (next) next.focus(); else if (L.ask.options.length < MAX_OPT) addOpt(); else sendAsk();
+}
+function sendAsk() {
+  const cat = L.ask.category.trim(), opts = L.ask.options.map((o) => o.trim()).filter(Boolean);
+  if (!cat) { toast("Schreib eine Kategorie oder nimm eine fertige Frage 🎲"); $("catIn")?.focus(); return; }
+  if (new Set(opts.map((o) => o.toLowerCase())).size < MIN_OPT) { toast("Es braucht mindestens 3 verschiedene Antworten."); return; }
+  clearTimeout(draftT); document.activeElement?.blur?.();
+  emit("ask", { category: cat, options: opts });
+}
+
+// Ranken
+function syncOrder() { emit("rank", { order: L.order, final: false }); }
+function pick(o) { if (L.order.includes(o)) return; L.order.push(o); Snd.tap(L.order.length); syncOrder(); render(); }
+function unpick(i) { L.order.splice(i, 1); syncOrder(); render(); }
+function resetOrder() { L.order = []; syncOrder(); render(); }
+function submitRank() { if (L.order.length < S.state.options.length) return; Snd.ding(); emit("rank", { order: L.order, final: true }); }
+function toggleExp(pid) { L.expand.has(pid) ? L.expand.delete(pid) : L.expand.add(pid); render(); }
+
+render();
+</script>
+</body>
+</html>
